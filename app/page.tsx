@@ -3,6 +3,9 @@
 import { useState } from "react";
 import { Coffee, CreditCard, ShoppingBag, Loader2, Star, Shield } from "lucide-react";
 
+const CORE_API_URL = process.env.NEXT_PUBLIC_CORE_API_URL || "http://localhost:3000";
+const RETURN_URL = process.env.NEXT_PUBLIC_RETURN_URL || "http://localhost:3001/success";
+
 export default function ShopHome() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -12,13 +15,13 @@ export default function ShopHome() {
     setError("");
 
     try {
-      const res = await fetch("http://localhost:3000/api/external/transaction", {
+      const res = await fetch(`${CORE_API_URL}/api/external/transaction`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           amount: 30000,
           orderInfo: "Premium Coffee — Demo Shop",
-          returnUrl: "http://localhost:3001/success",
+          returnUrl: RETURN_URL,
           apiKey: "TRANS_KEY_V1",
         }),
       });

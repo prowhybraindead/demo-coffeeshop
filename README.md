@@ -2,62 +2,71 @@
 
 **Tech Stack:** Next.js 14 (App Router), TypeScript, Tailwind CSS
 
-Demo Shop is a 3rd-party merchant simulation that demonstrates how to integrate with the TransCredit payment gateway. It sells "Premium Coffee" for 30,000 VND and uses the TransCredit API to process payments.
+Demo Shop is a 3rd-party merchant simulation demonstrating TransCredit API integration. It sells "Premium Coffee" for 30,000 VND.
 
 ---
 
 ## ✨ Features
 
-- **Product Landing Page** — Beautiful coffee shop page with "Pay with TransCredit" button
-- **TransCredit Integration** — Calls the Core API to create a payment transaction
+- **Product Landing Page** — Coffee shop page with "Pay with TransCredit" button
+- **TransCredit Integration** — Calls Core API to create payment transactions
 - **Success Page** — Displays order completion after successful payment
 
 ---
 
-## 🔗 How the Integration Works
+## 🔗 Payment Flow
 
 ```
 1. User clicks "Pay with TransCredit"
-2. Demo Shop calls POST http://localhost:3000/api/external/transaction
-   Body: { amount: 30000, orderInfo: "...", returnUrl: "http://localhost:3001/success", apiKey: "TRANS_KEY_V1" }
-3. Core returns { paymentUrl: "http://localhost:3000/pay/[trxId]" }
-4. Demo Shop redirects user to the paymentUrl
+2. Demo Shop → POST ${CORE_API_URL}/api/external/transaction
+3. Core returns { paymentUrl }
+4. Shop redirects user → paymentUrl
 5. User scans QR with HotWave Wallet → payment completes
-6. Core redirects user back to returnUrl → /success page
+6. Core redirects user → returnUrl (/success)
 ```
-
----
-
-## 🔥 Firebase Setup
-
-> Demo Shop does **NOT** need its own Firebase configuration. It only communicates with TransCredit Core via HTTP API.
-
-**Prerequisite:** Make sure TransCredit Core (`localhost:3000`) is running.
 
 ---
 
 ## ⚙️ Environment Variables
 
-No environment variables are required for Demo Shop. The API endpoint and key are configured in the source code:
+Copy `.env.local.example` → `.env.local`:
 
-- **API Endpoint:** `http://localhost:3000/api/external/transaction`
-- **API Key:** `TRANS_KEY_V1`
+```env
+# TransCredit Core API URL
+NEXT_PUBLIC_CORE_API_URL=http://localhost:3000
+
+# Return URL after payment success
+NEXT_PUBLIC_RETURN_URL=http://localhost:3001/success
+```
+
+> Demo Shop does **not** need Firebase config — it only talks to Core via HTTP.
 
 ---
 
 ## 🚀 Installation & Running
 
 ```bash
-# Install dependencies
 npm install
-
-# Start the development server (port 3001)
-npm run dev -- -p 3001
+npm run dev -- -p 3001     # http://localhost:3001
 ```
 
-The shop will be available at: **http://localhost:3001**
+> ⚠️ Run with `-p 3001` to avoid port conflict with TransCredit Core (port 3000).
 
-> ⚠️ **Important:** Run with `-p 3001` to avoid port conflict with TransCredit Core (port 3000).
+---
+
+## 🚢 Deployment (Vercel)
+
+1. **Push this repo to GitHub**
+2. **Import to Vercel** at [vercel.com/new](https://vercel.com/new)
+3. **Add Environment Variables** in Vercel Dashboard → Settings → Environment Variables:
+   - `NEXT_PUBLIC_CORE_API_URL` → TransCredit Core's production URL (e.g., `https://transcredit-core.vercel.app`)
+   - `NEXT_PUBLIC_RETURN_URL` → This app's production success page (e.g., `https://demo-shop.vercel.app/success`)
+4. **Deploy** → Vercel will auto-build and deploy
+
+> [!IMPORTANT]
+> You must deploy **TransCredit Core first** to get its production URL, then set `NEXT_PUBLIC_CORE_API_URL` in Demo Shop's Vercel environment variables.
+>
+> Also update TransCredit Core's `ALLOWED_ORIGIN` to include Demo Shop's production URL.
 
 ---
 
@@ -68,7 +77,7 @@ The shop will be available at: **http://localhost:3001**
 3. Start **HotWave Wallet** on port `5173`
 4. Visit `http://localhost:3001`
 5. Click **"Pay with TransCredit"**
-6. You'll be redirected to the Core payment page with a QR code
+6. You'll be redirected to Core's payment page with a QR code
 7. Open HotWave Wallet → Scan QR → Confirm payment
 8. You'll be redirected back to `http://localhost:3001/success`
 
@@ -84,6 +93,7 @@ Demo_Shop/
 │   │   └── page.tsx          # Order completion page
 │   ├── layout.tsx
 │   └── globals.css
+├── .env.local.example
 ├── LICENSE
 └── README.md
 ```
